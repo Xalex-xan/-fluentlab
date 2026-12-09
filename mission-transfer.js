@@ -6,16 +6,16 @@ const MISSION_TRANSFERS = {
       "prompt": "Pide que revisen el número de tu recibo.",
       "choices": [
         "I received the wrong bag. Could you check my receipt number?",
-        "You always lose my clothes.",
-        "The bag is blue."
+        "I received a different bag. Where can I leave it?",
+        "Could you check whether my clothes are ready for pickup?"
       ],
       "answer": 0,
       "why": "Describe la diferencia entre lo esperado y lo recibido y ofrece un dato con el que pueden rastrear el pedido.",
       "hint": "Explica lo sucedido y ofrece un identificador.",
       "details": [
         "Describe la diferencia entre lo esperado y lo recibido y ofrece un dato con el que pueden rastrear el pedido.",
-        "Acusa sin explicar el incidente concreto.",
-        "El color puede servir como detalle, pero falta la petición."
+        "Explica el error, pero solo pregunta dónde dejar la bolsa.",
+        "Pregunta si el pedido está listo, pero no menciona la confusión ni el recibo."
       ],
       "example": "I received the wrong bag. Could you check my receipt number?",
       "translation": "Recibí la bolsa equivocada. ¿Podrías revisar mi número de recibo?"
@@ -25,16 +25,16 @@ const MISSION_TRANSFERS = {
       "prompt": "Solicita que verifiquen el registro de devolución.",
       "choices": [
         "I returned this book yesterday. Could you check your records?",
-        "Please lend me another book.",
-        "I am sure nobody works here."
+        "I’ve already returned it. Can I borrow another book?",
+        "Could you tell me when this book is due?"
       ],
       "answer": 0,
       "why": "Indica cuándo devolviste el libro y pide verificar una fuente concreta.",
       "hint": "Combina la acción que ya hiciste con un registro verificable.",
       "details": [
         "Indica cuándo devolviste el libro y pide verificar una fuente concreta.",
-        "Pide un préstamo y deja abierto el problema.",
-        "Es una acusación sin una solicitud útil."
+        "Cuenta que lo devolviste, pero cambia el tema a otro préstamo.",
+        "Pregunta por el plazo y no pide corregir el registro."
       ],
       "example": "I returned this book yesterday. Could you check your records?",
       "translation": "Devolví este libro ayer. ¿Podrías revisar tus registros?"

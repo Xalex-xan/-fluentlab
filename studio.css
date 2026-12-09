@@ -119,3 +119,16 @@ body.light {
   .xanny-hero {display: grid; align-self: start; margin-top: 3px;}
   .breadcrumb-brand + span {white-space: pre;}
 }
+
+/* Inicio y continuidad de la práctica */
+.hero .home-save-note {font-size:.9rem;line-height:1.5;margin:.9rem 0 0;max-width:52ch}
+.mission-save-note {font-size:.875rem;margin:.85rem 0 0;line-height:1.45;color:var(--muted,inherit)}
+.xanny-hint,.xanny-phrase {padding:.95rem 1rem;margin:.85rem 0;border:1px solid #9a72ea;border-radius:14px}
+.xanny-hint p,.xanny-phrase p {margin:.35rem 0 0}
+.xanny-tip-button {min-height:44px;margin-top:.65rem}
+.challenge-panel .button,.transfer-panel .button {min-height:44px}
+@media (max-width:600px){
+ .hero .button-group>.button {width:100%;min-height:46px}
+ .challenge-panel,.dialogue-panel {min-width:0}
+ .mission-option {min-height:48px;overflow-wrap:anywhere}
+}

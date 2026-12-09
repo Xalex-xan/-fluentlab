@@ -93,7 +93,7 @@ async function run() {
   const url = 'http://127.0.0.1:' + server.address().port + '/-fluentlab/';
   let browser;
   try {
-    browser = await chromium.launch({channel: 'chrome'});
+    browser = await chromium.launch(process.env.XANNY_CHROMIUM ? {executablePath: process.env.XANNY_CHROMIUM} : {channel: 'chrome'});
     const desktop = await browser.newContext({viewport: {width: 1366, height: 768}});
     const page = await desktop.newPage();
     const desktopErrors = monitor(page);
@@ -158,7 +158,7 @@ async function run() {
 
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-    assert.ok(await page.evaluate(async () => (await caches.keys()).includes('xanny-english-static-3.2.0')));
+    assert.ok(await page.evaluate(async () => (await caches.keys()).includes('xanny-english-static-3.2.1')));
     await desktop.setOffline(true);
     await page.reload();
     await page.locator('.page h1').waitFor();
@@ -183,7 +183,43 @@ async function run() {
     assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 360 && bounds.y >= 0);
     await phone.keyboard.press('Escape');
     assert.equal(await menu.isVisible(), false);
+    await phone.getByRole('button', {name: 'Jugar mi primera misión'}).click();
+    await hasContent(phone.locator('.mission-progress'), 'DECISIÓN 1 DE 3');
+    await phone.getByRole('button', {name: 'Dame una pista'}).click();
+    await hasContent(phone.locator('#xannyHint'), 'Pista de Xanny');
+    await phone.reload();
+    await hasContent(phone.locator('#xannyHint'), 'Pista de Xanny');
+    const options = (await progress(phone)).missionCheckpoints['a2-delivery'];
+    const questionData = await phone.evaluate(v => MISSIONS[0].variants[v].questions, options.variant);
+    await phone.locator('[data-a="missionChoice"][data-index="'+questionData[0].answer+'"]').click();
+    await phone.reload();
+    assert.equal(await phone.locator('[data-a="missionChoice"][aria-pressed="true"]').getAttribute('data-index'), String(questionData[0].answer));
+    await phone.getByRole('button', {name:'Comprobar respuesta'}).click();
+    await hasContent(phone.locator('.mission-feedback'), 'Acertaste con la pista');
+    await phone.getByRole('button', {name:/Siguiente decisión/}).click();
+    await phone.close();
+    const reopened = await mobile.newPage();
+    await reopened.goto(url);
+    await reopened.getByRole('button', {name:'Continuar mi misión'}).click();
+    await hasContent(reopened.locator('.mission-progress'), 'DECISIÓN 2 DE 3');
+    for (let i=1;i<questionData.length;i++) {
+      await reopened.locator('[data-a="missionChoice"][data-index="'+questionData[i].answer+'"]').click();
+      await reopened.getByRole('button', {name:'Comprobar respuesta'}).click();
+      await reopened.getByRole('button', {name:i===2?/Ir a la práctica escrita/:/Siguiente decisión/}).click();
+    }
+    await reopened.locator('#missionWrite').fill('Could you please check my order?');
+    await reopened.reload();
+    assert.equal(await reopened.locator('#missionWrite').inputValue(),'Could you please check my order?');
+    await reopened.locator('[data-a="missionFinish"]').click();
+    await hasContent(reopened.locator('.mission-summary'), 'Una frase que ya puedes usar');
+    const resumedProgress = await progress(reopened);
+    assert.equal(resumedProgress.xp,24);
+    assert.equal(resumedProgress.missionCheckpoints['a2-delivery'],undefined);
+    assert.equal(resumedProgress.missionResults['a2-delivery'].free.assisted,1);
+    await reopened.reload();
+    assert.equal((await progress(reopened)).xp,24);
     assert.deepEqual(mobileErrors, []);
+    console.log('Móvil de 360 px: guardado de pistas, selección y borrador; volver tras cerrar; recompensa sin duplicar.');
     console.log('Móvil de 360 px: 14 rutas, menú completo, cierre con Escape y sin desbordamiento horizontal.');
   } finally {
     await browser?.close();

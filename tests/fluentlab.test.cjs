@@ -248,3 +248,51 @@ test('el progreso agrupa errores por habilidad y conserva las sesiones recientes
   assert.equal(timeline[0].missionId, '5');
   assert.equal(timeline.at(-1).missionId, '44');
 });
+
+test('la primera misión continúa tras cerrar el navegador y no duplica premios', () => {
+  const id = 'a2-delivery';
+  let app = createTest(files, {xp: 50});
+  assert.match(app.app.innerHTML, /Jugar mi primera misión/);
+  app.click('openMission', {id});
+  const questions = app.MISSIONS.find(m=>m.id===id).variants[app.stored().missionCheckpoints[id].variant].questions;
+  app.click('missionHint');
+  app.click('missionChoice', {index:questions[0].answer});
+  const saved = app.stored();
+  app = createTest(files, saved);
+  assert.match(app.app.innerHTML, /Continuar mi misión/);
+  app.navigate('mission');
+  assert.match(app.app.innerHTML, /Pista de Xanny/);
+  assert.deepEqual(app.stored().missionCheckpoints[id].orders, saved.missionCheckpoints[id].orders);
+  app.click('missionCheck');
+  assert.match(app.app.innerHTML, /Acertaste con la pista/);
+  app.click('missionNext');
+  app = createTest(files, app.stored());
+  assert.match(app.app.innerHTML, /Decisión 2 de 3/);
+  app.click('openMission', {id});
+  for (const q of questions.slice(1)) {
+    app.click('missionChoice',{index:q.answer});
+    app.click('missionCheck');
+    app.click('missionNext');
+  }
+  app.input('missionWrite','Could you check my order?');
+  app = createTest(files, app.stored());
+  app.navigate('mission');
+  assert.match(app.app.innerHTML, /Could you check my order\?/);
+  app.click('missionFinish');
+  app.click('missionFinish');
+  const done = app.stored();
+  assert.equal(done.xp,74);
+  assert.equal(done.missionCheckpoints[id],undefined);
+  assert.equal(done.missionResults[id].free.assisted,1);
+  assert.equal(done.missionHistory[id].plays,1);
+});
+
+test('datos de reanudación corruptos no bloquean la aplicación', () => {
+  const id = 'a2-delivery';
+  const app = createTest(files, {xp: 10, missionCheckpoints:{[id]:{version:1,updated:12,variant:0,orders:[[1,1],[2],[2]],stage:'questions',index:900}}});
+  app.navigate('mission');
+  assert.match(app.app.innerHTML, /Selecciona una situación/);
+  app.click('openMission',{id});
+  assert.equal(app.stored().xp,10);
+  assert.equal(app.stored().missionCheckpoints[id].index,0);
+});

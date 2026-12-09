@@ -2,7 +2,7 @@ name: Verificar Aprende con Xanny
 
 on:
   push:
-    branches: [main, development/aprende-con-xanny, development/xanny-inicio-guiado]
+    branches: [main, development/aprende-con-xanny, development/xanny-inicio-guiado, development/xanny-personajes-en-movimiento]
   workflow_dispatch:
 
 permissions:
@@ -44,11 +44,11 @@ jobs:
           base=https://xalex-xan.github.io/-fluentlab
           for attempt in {1..18}; do
             if html=$(curl --fail --silent --show-error --max-time 5 "$base/?release=${GITHUB_SHA}&attempt=$attempt") &&
-              [[ "$html" == *"<title>Aprende con Xanny"* && "$html" == *"study-profile.js?v=3.2.2"* && "$html" == *"dialog-lab.js?v=3.2.2"* ]]; then
-              manifest=$(curl --fail --silent --show-error --max-time 8 "$base/manifest.webmanifest?v=3.2.2")
+              [[ "$html" == *"<title>Aprende con Xanny"* && "$html" == *"study-profile.js?v=3.2.3"* && "$html" == *"dialog-lab.js?v=3.2.3"* ]]; then
+              manifest=$(curl --fail --silent --show-error --max-time 8 "$base/manifest.webmanifest?v=3.2.3")
               printf '%s' "$manifest" | node -e "const m = JSON.parse(require('node:fs').readFileSync(0)); if(m.name !== 'Aprende con Xanny' || m.icons.length !== 2) process.exit(1);"
-              curl --fail --silent --show-error --max-time 8 "$base/xanny.svg?v=3.2.2" > /dev/null
-              curl --fail --silent --show-error --max-time 8 "$base/dialog-lab.js?v=3.2.2" > /dev/null
+              curl --fail --silent --show-error --max-time 8 "$base/xanny.svg?v=3.2.3" > /dev/null
+              curl --fail --silent --show-error --max-time 8 "$base/dialog-lab.js?v=3.2.3" > /dev/null
               curl --fail --silent --show-error --max-time 8 "$base/xanny-delivery-1.mp3" > /dev/null
               printf 'Marca, manifest, mascota, laboratorio y audio verificados en GitHub Pages.\n'
               exit 0

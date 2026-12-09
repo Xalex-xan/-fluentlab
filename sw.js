@@ -1,4 +1,4 @@
-const RELEASE = '3.2.2';
+const RELEASE = '3.2.3';
 const CACHE_PREFIX = 'xanny-english-static-';
 const CACHE = CACHE_PREFIX + RELEASE;
 const PREVIOUS_CACHES = new Set(['fluentlab-static-3.1.0', 'fluentlab-static-v3-20261117']);
@@ -6,7 +6,7 @@ const versioned = name => './' + name + (name.endsWith('.mp3')?'':'?v=' + RELEAS
 const SHELL = './index.html';
 const assets = [
   'styles.css', 'studio.css', 'data.js', 'question-bank.js', 'mission-transfer.js',
-  'missions-data.js', 'adaptive.js', 'study-profile.js', 'dialog-lab.js', 'cloud-config.js', 'cloud.js', 'app.js',
+  'missions-data.js', 'adaptive.js', 'study-profile.js', 'dialog-lab.js', 'xanny-characters.js', 'cloud-config.js', 'cloud.js', 'app.js',
   'xanny-clarify-1.mp3', 'xanny-clarify-2.mp3', 'xanny-delivery-1.mp3', 'xanny-delivery-2.mp3', 'xanny-interview-1.mp3', 'xanny-interview-2.mp3',
   'favicon.svg', 'xanny.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'
 ];

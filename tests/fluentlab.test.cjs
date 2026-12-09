@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const files = Object.fromEntries([
   'index.html', 'manifest.webmanifest', 'data.js', 'question-bank.js', 'mission-transfer.js',
-  'missions-data.js', 'adaptive.js', 'study-profile.js', 'cloud-config.js', 'cloud.js', 'dialog-lab.js', 'app.js', 'sw.js'
+  'missions-data.js', 'adaptive.js', 'study-profile.js', 'cloud-config.js', 'cloud.js', 'dialog-lab.js', 'xanny-characters.js', 'app.js', 'sw.js'
 ].map(path => [path, readFileSync(join(__dirname, '..', path), 'utf8')]));
 const exists = path => existsSync(join(__dirname, '..', path));
 
@@ -16,13 +16,13 @@ function createTest(files, oldProgress) {
   const location={search:'',hash:'',protocol:'https:',origin:'https://xalex-xan.github.io',pathname:'/-fluentlab/'};
   const document={
     addEventListener:(type,fn)=>(events[type]??=[]).push(fn),
-    body:{classList:{toggle(){}},append(){}},head:{append(){}},
+    body:{classList:{toggle(name,value){(app.classes??={})[name]=value}},append(){}},head:{append(){}},
     getElementById:id=>id==='app'?app:fields[id] || null,querySelector:()=>null,
     createElement:()=>({setAttribute(){},remove(){}})
   };
   const window={scrollTo(){},addEventListener:(type,fn)=>windowEvents[type]=fn};
   const run=Function('window','document','location','navigator','localStorage','setTimeout','URLSearchParams',
-    files["data.js"]+'\n'+files["question-bank.js"]+'\n'+files["mission-transfer.js"]+'\n'+files["missions-data.js"]+'\n'+files["adaptive.js"]+'\n'+files["study-profile.js"]+'\n'+files["cloud-config.js"]+'\n'+files["cloud.js"]+'\nconst XannyCloud=window.XannyCloud;\n'+files["dialog-lab.js"]+'\n'+files["app.js"]+'\nreturn {DATA,MISSIONS,XANNY_EXTRA,XANNY_LISTEN_EXTRA,AdaptiveLearning,StudyProfile,XannyDialogs,cloud:window.XannyCloud};');
+    files["data.js"]+'\n'+files["question-bank.js"]+'\n'+files["mission-transfer.js"]+'\n'+files["missions-data.js"]+'\n'+files["adaptive.js"]+'\n'+files["study-profile.js"]+'\n'+files["cloud-config.js"]+'\n'+files["cloud.js"]+'\nconst XannyCloud=window.XannyCloud;\n'+files["dialog-lab.js"]+'\n'+files["xanny-characters.js"]+'\n'+files["app.js"]+'\nreturn {DATA,MISSIONS,XANNY_EXTRA,XANNY_LISTEN_EXTRA,AdaptiveLearning,StudyProfile,XannyDialogs,XannyCharacters,cloud:window.XannyCloud};');
   const data=run(window,document,location,{},localStorage,()=>{},class {has(){return false}});
   return {...data,app,click:(a,d={})=>events.click.forEach(fn=>fn({target:{closest:()=>({dataset:{a,...d}})}})),
     input:(id,value)=>events.input.forEach(fn=>fn({target:{id,value}})),navigate:(hash)=>{location.hash='#'+hash;windowEvents.hashchange();},
@@ -191,7 +191,7 @@ test('la práctica libre permite consultar soluciones sin registrar errores', ()
 test('la marca, el alcance y los iconos de la PWA corresponden a Xanny', () => {
   const app = createTest(files);
   assert.match(app.app.innerHTML, /<h1>Aprende con <em>Xanny<\/em><\/h1>/);
-  assert.match(app.app.innerHTML, /<figcaption>Xanny<\/figcaption>/);
+  assert.match(app.app.innerHTML, /<figcaption><span class="xanny-tag">✦ Xanny<\/span><\/figcaption>/);
   assert.doesNotMatch(app.app.innerHTML, /FluentLab/i);
   const manifest = JSON.parse(files['manifest.webmanifest']);
   assert.equal(manifest.name, 'Aprende con Xanny');
@@ -351,4 +351,22 @@ test('repaso espaciado en otro contexto y reporte mínimo sin datos del estudian
   assert.equal(lab.report('delivery',0,'start','other'),'');
   const sync=Object.keys(StudyProfile.snapshot({dialogLab:state}));
   assert.ok(!sync.includes('dialogLab'));
+});
+
+test('identidad de Xanny, reparto por variante y movimiento guardado', () => {
+  const app=createTest(files);
+  assert.match(app.app.innerHTML,/gato negro de ojos dorados y pañuelo violeta/);
+  assert.match(app.app.innerHTML,/class="xs-paw"/);
+  assert.equal(app.XannyCharacters.roleFor('clarify',0),'teacher');
+  assert.equal(app.XannyCharacters.roleFor('clarify',1),'friend');
+  assert.equal(app.XannyCharacters.roleFor('delivery',1),'support');
+  assert.equal(app.XannyCharacters.roleFor('interview',0),'interview');
+  assert.notEqual(app.XannyCharacters.portrait('support','bright'),app.XannyCharacters.portrait('support','thinking'));
+  app.navigate('settings');
+  app.click('toggleMotion');
+  assert.equal(app.app.classes['motion-muted'],true);
+  assert.equal(app.stored().reduceMotion,true);
+  const reopened=createTest(files,app.stored());
+  assert.equal(reopened.app.classes['motion-muted'],true);
+  assert.match(reopened.app.innerHTML,/class="mascot-portrait"/);
 });

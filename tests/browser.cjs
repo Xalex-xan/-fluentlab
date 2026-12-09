@@ -110,7 +110,8 @@ async function run() {
     });
     await page.goto(url);
     await page.getByRole('heading', {name: 'Aprende con Xanny', exact: true}).waitFor();
-    await page.locator('.xanny-hero img').evaluate(image => image.decode());
+    await page.locator('.xanny-hero .mascot-portrait').waitFor({state:'visible'});
+    assert.equal(await page.locator('.mascot-portrait').count(),1);
     await page.locator('.brand img').evaluate(image => image.decode());
     const icons = await page.evaluate(async () => {
       const manifestUrl = document.querySelector('link[rel="manifest"]').href;
@@ -158,7 +159,7 @@ async function run() {
 
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-    assert.ok(await page.evaluate(async () => (await caches.keys()).includes('xanny-english-static-3.2.2')));
+    assert.ok(await page.evaluate(async () => (await caches.keys()).includes('xanny-english-static-3.2.3')));
     await desktop.setOffline(true);
     await page.reload();
     await page.locator('.page h1').waitFor();
@@ -171,9 +172,10 @@ async function run() {
     const phone = await mobile.newPage();
     const mobileErrors = monitor(phone);
     await phone.goto(url);
-    const mascot = phone.locator('.xanny-hero img');
+    const mascot = phone.locator('.xanny-hero .mascot-portrait');
     await mascot.waitFor({state: 'visible'});
     assert.equal(await mascot.evaluate(image => getComputedStyle(image).animationName), 'none');
+    assert.equal(await phone.locator('.xs-paw').evaluate(el=>getComputedStyle(el).animationName),'none');
     await verifyNav(phone, true);
     assert.equal(await phone.locator('.mobile-more[open]').count(), 0);
     await phone.locator('.mobile-more summary').click();
@@ -226,6 +228,7 @@ async function run() {
     await hasContent(reopened.locator('.dialog-sheet'),'Reproduciendo el audio sintético incluido.');
     await reopened.getByText('Mostrar transcripción').click();
     await hasContent(reopened.locator('.dialog-sheet'),'Thanks for calling customer support');
+    assert.equal(await reopened.locator('.dialog-cast-intro .actor-portrait').count(),1);
     await reopened.getByRole('button',{name:'Empezar diálogo'}).click();
     await reopened.getByRole('button',{name:/It says delivered, but I still don/}).click();
     await hasContent(reopened.locator('.dialog-chat-history'),'Would you like me to check with the driver?');

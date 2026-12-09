@@ -183,6 +183,7 @@ async function run() {
     assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 360 && bounds.y >= 0);
     await phone.keyboard.press('Escape');
     assert.equal(await menu.isVisible(), false);
+    await phone.locator('.mobile-nav > [data-id=home]').click();
     await phone.getByRole('button', {name: 'Jugar mi primera misión'}).click();
     await hasContent(phone.locator('.mission-progress'), 'DECISIÓN 1 DE 3');
     await phone.getByRole('button', {name: 'Dame una pista'}).click();

@@ -119,3 +119,36 @@ body.light {
   .xanny-hero {display: grid; align-self: start; margin-top: 3px;}
   .breadcrumb-brand + span {white-space: pre;}
 }
+
+/* Inicio y continuidad de la práctica */
+.hero .home-save-note {font-size:.9rem;line-height:1.5;margin:.9rem 0 0;max-width:52ch}
+.mission-save-note {font-size:.875rem;margin:.85rem 0 0;line-height:1.45;color:var(--muted,inherit)}
+.xanny-hint,.xanny-phrase {padding:.95rem 1rem;margin:.85rem 0;border:1px solid #9a72ea;border-radius:14px}
+.xanny-hint p,.xanny-phrase p {margin:.35rem 0 0}
+.xanny-tip-button {min-height:44px;margin-top:.65rem}
+.challenge-panel .button,.transfer-panel .button {min-height:44px}
+@media (max-width:600px){
+ .hero .button-group>.button {width:100%;min-height:46px}
+ .challenge-panel,.dialogue-panel {min-width:0}
+ .mission-option {min-height:48px;overflow-wrap:anywhere}
+}
+
+/* Conversaciones: acciones grandes y lectura que no depende del sonido. */
+.dialog-feature {display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between}
+.dialog-feature>div:first-child {flex:1 1 18rem}
+.dialog-feature h2,.dialog-card h2 {margin:.35rem 0}
+.dialog-grid {margin-block:1rem}
+.dialog-card .button {width:100%;min-height:46px;margin-top:auto}
+.dialog-sheet {max-width:49rem}
+.dialog-sheet .button,.dialog-report .button {min-height:44px}
+.dialog-sheet .mission-option {min-height:48px}
+.dialog-bubble,.dialog-chat-history {padding:.85rem 1rem;margin-block:.8rem;border:1px solid #9275bd;border-radius:13px;overflow-wrap:anywhere}
+.dialog-chat-history p {margin:.3rem 0}
+.dialog-transcript,.dialog-report {max-width:49rem;margin:.8rem 0}
+.dialog-transcript summary,.dialog-report summary {cursor:pointer;min-height:44px;display:list-item;padding:.6rem .25rem}
+.dialog-report textarea[hidden] {display:none}
+.dialog-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){
+ .dialog-feature .button-group,.dialog-feature .button-group .button {width:100%}
+ .dialog-grid {grid-template-columns:minmax(0,1fr)}
+}

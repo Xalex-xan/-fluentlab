@@ -42,3 +42,13 @@ los campos que se sincronizan y los eventos permitidos.
 `node --test tests/fluentlab.test.cjs` comprueba lógica, progreso y recursos.
 GitHub Actions también verifica el flujo en Chrome de escritorio y móvil, la PWA
 sin conexión y las restricciones de acceso del esquema en PostgreSQL.
+
+### Laboratorio de conversaciones (vista de prueba)
+
+- Tres misiones A1–B1, con dos variantes por misión y respuestas del personaje que dependen de lo que dices.
+- El borrador y el turno se guardan exclusivamente en el navegador; el borrador se elimina al terminar. Puedes practicar en voz alta sin activar el micrófono.
+- El repaso propone la misma habilidad en otro contexto. La autoevaluación programa 1, 3, 7 o 28 días; no equivale a una calificación.
+- Los audios MP3 son lecturas **sintéticas**, generadas a partir de guiones originales con CMU Flite (voces SLT, RMS y AWB). Se pueden regenerar con `python3 tools/render-dialog-audio.py`. Las voces de Reino Unido e India solo se ofrecen si el navegador tiene una voz local compatible. La transcripción siempre está disponible.
+- El botón de reporte copia únicamente identificadores del ejercicio y un motivo que el usuario elige. La web no envía el reporte ni registra correos o grabaciones.
+
+**Prueba para amigos**: abrir en Safari o Chrome, hacer un turno, cerrar la pestaña, volver a entrar y tocar «Continuar conversación». Enviar el reporte manualmente por el chat si hace falta; no hay que descargar archivos.

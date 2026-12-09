@@ -221,7 +221,7 @@ async function run() {
     assert.equal((await progress(reopened)).xp,24);
     await reopened.locator('.mobile-nav > [data-id=home]').click();
     await reopened.getByRole('button',{name:'Explorar conversaciones'}).click();
-    await reopened.getByRole('button',{name:/Empezar: Mi pedido no llegó/}).click();
+    await reopened.getByRole('button',{name:/Empezar\s*: Mi pedido no llegó/}).click();
     await reopened.getByRole('button',{name:'Escuchar',exact:true}).click();
     await hasContent(reopened.locator('.dialog-sheet'),'Reproduciendo el audio sintético incluido.');
     await reopened.getByText('Mostrar transcripción').click();

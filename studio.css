@@ -152,3 +152,94 @@ body.light {
  .dialog-feature .button-group,.dialog-feature .button-group .button {width:100%}
  .dialog-grid {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Personajes vivos: el movimiento acompaña la interacción, no tapa el texto. */
+.living-hero{
+  grid-template-columns:minmax(0,1.24fr) minmax(180px,.76fr);
+  background:radial-gradient(ellipse at 79% 49%,#5b3c8d 0%,#36255b 36%,transparent 66%),linear-gradient(127deg,#231d3d,#30204f 80%);
+  gap:clamp(10px,2vw,30px);
+}
+.living-kicker{display:inline-block;margin:0 0 .7rem;color:#e1c9ff;font-size:.75rem;font-weight:850;letter-spacing:.12em}
+.living-hero .hero-intro h1{line-height:.99;margin-top:0}
+.living-hero .hero-intro p,.living-hero .home-save-note{color:#ebe1fa}
+.living-hero .hero-actions{gap:.55rem}
+.living-hero .hero-actions>.button{min-height:44px;white-space:normal}
+.living-hero .hero-actions>.primary{box-shadow:0 7px 26px #bb86fa40}
+.xanny-hero .mascot-portrait{display:block;width:min(100%,360px);height:auto;overflow:visible}
+.xanny-hero figcaption{z-index:1;position:relative;margin-top:-12px}
+.xanny-tag{padding:.34rem .8rem;display:inline-block;border:1px solid #f7d78e6b;border-radius:999px;background:#261a41;color:#ffe3ab;font-size:.82rem;letter-spacing:.055em}
+.mascot-portrait .xs-cat,.mascot-portrait .xs-eye,.mascot-portrait .xs-spark,.actor-portrait .actor-person,.actor-portrait .actor-eyes{transform-box:fill-box;transform-origin:center}
+.mascot-portrait .xs-paw{transform-box:fill-box;transform-origin:16% 86%}
+.mascot-portrait .xs-tail{transform-box:fill-box;transform-origin:left bottom}
+.mascot-portrait .xs-scarf{transform-box:fill-box;transform-origin:left center}
+.dialog-lab-banner{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;column-gap:1rem;padding:clamp(19px,3.2vw,36px);margin-bottom:16px;border:1px solid #ae8df259;border-radius:26px;background:radial-gradient(ellipse at 82% 46%,#694798,#32264e 53%,#29223e);color:#fff2ff}
+.dialog-lab-banner .section-label,.dialog-lab-banner .page-desc{color:#ecdbfa}
+.dialog-lab-banner .section-label,.dialog-lab-banner .page-title,.dialog-lab-banner .page-desc{grid-column:1}
+.dialog-lab-banner .page-title{margin:8px 0}
+.dialog-lab-banner .page-desc{margin-bottom:0}
+.lab-cast{grid-column:2;grid-row:1/4;display:flex;align-items:center;padding-inline:.3rem}
+.lab-cast .actor-portrait {width:clamp(52px,8.5vw,92px);height:auto;filter:drop-shadow(0 6px 11px #180f36a0)}
+.lab-cast .actor-portrait:first-child{transform:rotate(-14deg) translateY(7px)}
+.lab-cast .actor-portrait:nth-child(2){z-index:1;margin-inline:-.47rem;transform:translateY(-10px) scale(1.07)}
+.lab-cast .actor-portrait:nth-child(3){transform:rotate(13deg) translateY(7px)}
+.dialog-card{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--actor-wash,#7254a73d),var(--surface) 61%)}
+[data-character="teacher"]{--actor-wash:#8f60db32}
+[data-character="friend"]{--actor-wash:#f09a722c}
+[data-character="support"]{--actor-wash:#36b79730}
+[data-character="interview"]{--actor-wash:#d36c9a37}
+.dialog-card-cast,.dialog-cast-intro,.dialog-speaker{display:flex;align-items:center;gap:.85rem;min-width:0}
+.dialog-card-cast{margin:0 0 .24rem}
+.dialog-card-cast .actor-portrait{width:82px;height:82px;flex:none}
+.dialog-card-cast>span,.dialog-speaker-name{font-size:.84rem;font-weight:800;color:var(--ink)}
+.dialog-cast-intro .actor-portrait{width:66px;height:66px;flex:none}
+.dialog-cast-intro h2{margin:.25rem 0}
+.dialog-speaker{padding:.72rem .85rem;margin-block:.85rem;border-radius:16px;border:1px solid var(--caseborder);background:linear-gradient(115deg,var(--actor-wash),var(--surface2));align-items:center}
+.dialog-speaker .actor-portrait{width:56px;height:56px;flex:none}
+.dialog-speaker p{font-size:1.05rem;font-weight:700;margin:.22rem 0 0;overflow-wrap:anywhere}
+.dialog-reaction-bright{border-color:#71cdb777}
+.dialog-reaction-think{border-color:#cb9be688}
+.xanny-coach-line{display:flex;gap:.5rem;align-items:center;margin-block:.7rem}
+.xanny-coach-line img{flex:none}
+.dialog-victory{position:relative;overflow:hidden;background:linear-gradient(135deg,#7752ac39,var(--surface) 68%)}
+.victory-mark{display:inline-flex;gap:.7rem;align-items:center;border-radius:12px;padding:.35rem .72rem;margin-bottom:.35rem;background:#d0adfd55;color:var(--ink);font-weight:900;font-size:1.36rem}
+.victory-mark span{color:var(--xanny-violet);font-size:.9rem}
+body.motion-muted *,body.motion-muted *::before,body.motion-muted *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+@media(prefers-reduced-motion:no-preference){
+  .mascot-portrait .xs-cat{animation:xs-arrive .72s cubic-bezier(.23,.72,.24,1.23) both}
+  .mascot-portrait .xs-paw{animation:xs-wave 1.35s .32s ease-in-out both}
+  .mascot-portrait .xs-tail,.mascot-portrait .xs-scarf{animation:xs-sway 1.4s .25s ease-in-out 2}
+  .mascot-portrait .xs-eye{animation:xs-blink 1.85s .75s ease-in-out 1}
+  .mascot-portrait .xs-spark{animation:xs-spark 1.55s .22s ease-out 2}
+  .mascot-portrait .xs-late{animation-delay:.62s}
+  .living-hero .hero-intro{animation:dialog-enter .45s ease-out both}
+  .dialog-card-cast,.dialog-cast-intro,.dialog-speaker,.dialog-chat-history,.victory-mark{animation:dialog-enter .38s ease-out both}
+  .dialog-card:nth-child(2) .dialog-card-cast{animation-delay:.075s}
+  .dialog-card:nth-child(3) .dialog-card-cast{animation-delay:.15s}
+  .dialog-speaker .actor-person{animation:xs-nod .55s .06s ease-in-out}
+  .dialog-speaker .actor-eyes,.dialog-cast-intro .actor-eyes{animation:xs-blink 1.4s .3s ease-in-out}
+  .dialog-card .actor-portrait{transition:transform .25s ease}
+  .dialog-card:focus-within .actor-portrait,.dialog-card:hover .actor-portrait{transform:translateY(-4px) rotate(-5deg)}
+  .dialog-sheet .mission-option:active,.hero-actions .button:active{transform:scale(.985)}
+  .victory-mark span{animation:xs-spark .95s .15s ease-out 2;transform-origin:center}
+}
+@keyframes xs-arrive{0%{transform:translateY(13px) scale(.96);opacity:.25}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes xs-wave{0%,100%{transform:rotate(0)}18%,57%{transform:rotate(-14deg)}38%,77%{transform:rotate(10deg)}}
+@keyframes xs-sway{0%,100%{transform:rotate(0)}46%{transform:rotate(-9deg)}}
+@keyframes xs-blink{0%,44%,56%,100%{transform:scaleY(1)}49%,51%{transform:scaleY(.10)}}
+@keyframes xs-spark{0%,100%{transform:scale(1);opacity:.86}48%{transform:scale(1.24);opacity:1}}
+@keyframes dialog-enter{0%{transform:translateY(7px);opacity:.25}100%{transform:translateY(0);opacity:1}}
+@keyframes xs-nod{0%,100%{transform:rotate(0)}45%{transform:rotate(4deg) translateY(2px)}}
+@media(max-width:600px){
+  .living-hero{grid-template-columns:minmax(0,1fr) minmax(105px,39%);gap:10px;padding:19px}
+  .living-hero .hero-copy{display:contents}
+  .living-hero .hero-intro{grid-column:1;grid-row:1}
+  .living-hero .hero-intro h1{font-size:clamp(31px,9vw,43px);overflow-wrap:normal}
+  .living-hero .hero-intro p{font-size:.90rem;line-height:1.43}
+  .living-hero .xanny-hero{grid-column:2;grid-row:1;align-self:center;width:100%}
+  .living-hero .mascot-portrait{width:100%}
+  .living-hero .hero-actions,.living-hero .home-save-note{grid-column:1/-1;margin-top:0}
+  .dialog-lab-banner{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  .lab-cast{grid-row:auto;grid-column:1;justify-content:center;padding:.9rem 0 .1rem}
+  .lab-cast .actor-portrait{width:67px}
+}

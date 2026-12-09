@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const files = Object.fromEntries([
   'index.html', 'manifest.webmanifest', 'data.js', 'question-bank.js', 'mission-transfer.js',
-  'missions-data.js', 'adaptive.js', 'study-profile.js', 'cloud-config.js', 'cloud.js', 'app.js', 'sw.js'
+  'missions-data.js', 'adaptive.js', 'study-profile.js', 'cloud-config.js', 'cloud.js', 'dialog-lab.js', 'app.js', 'sw.js'
 ].map(path => [path, readFileSync(join(__dirname, '..', path), 'utf8')]));
 const exists = path => existsSync(join(__dirname, '..', path));
 
@@ -22,7 +22,7 @@ function createTest(files, oldProgress) {
   };
   const window={scrollTo(){},addEventListener:(type,fn)=>windowEvents[type]=fn};
   const run=Function('window','document','location','navigator','localStorage','setTimeout','URLSearchParams',
-    files["data.js"]+'\n'+files["question-bank.js"]+'\n'+files["mission-transfer.js"]+'\n'+files["missions-data.js"]+'\n'+files["adaptive.js"]+'\n'+files["study-profile.js"]+'\n'+files["cloud-config.js"]+'\n'+files["cloud.js"]+'\nconst XannyCloud=window.XannyCloud;\n'+files["app.js"]+'\nreturn {DATA,MISSIONS,XANNY_EXTRA,XANNY_LISTEN_EXTRA,AdaptiveLearning,StudyProfile,cloud:window.XannyCloud};');
+    files["data.js"]+'\n'+files["question-bank.js"]+'\n'+files["mission-transfer.js"]+'\n'+files["missions-data.js"]+'\n'+files["adaptive.js"]+'\n'+files["study-profile.js"]+'\n'+files["cloud-config.js"]+'\n'+files["cloud.js"]+'\nconst XannyCloud=window.XannyCloud;\n'+files["dialog-lab.js"]+'\n'+files["app.js"]+'\nreturn {DATA,MISSIONS,XANNY_EXTRA,XANNY_LISTEN_EXTRA,AdaptiveLearning,StudyProfile,XannyDialogs,cloud:window.XannyCloud};');
   const data=run(window,document,location,{},localStorage,()=>{},class {has(){return false}});
   return {...data,app,click:(a,d={})=>events.click.forEach(fn=>fn({target:{closest:()=>({dataset:{a,...d}})}})),
     input:(id,value)=>events.input.forEach(fn=>fn({target:{id,value}})),navigate:(hash)=>{location.hash='#'+hash;windowEvents.hashchange();},
@@ -295,4 +295,60 @@ test('datos de reanudación corruptos no bloquean la aplicación', () => {
   app.click('openMission',{id});
   assert.equal(app.stored().xp,10);
   assert.equal(app.stored().missionCheckpoints[id].index,0);
+});
+
+test('cada conversación cambia según la respuesta y todas las rutas terminan', () => {
+  const {XannyDialogs:lab}=createTest(files);
+  assert.equal(lab.items.length,3);
+  for(const m of lab.items) {
+    assert.equal(m.variants.length,2);
+    for(const [variantIndex,v] of m.variants.entries()) {
+      assert.ok(v.clip.split(/\s+/).length>=33);
+      assert.ok(new Set(v.turns.start.choices.map(c=>c.next)).size>=2);
+      assert.ok(new Set(v.turns.start.choices.map(c=>c.reaction)).size>=2);
+      const paths=(node,chain=[])=>{
+        if(node==='done')return;
+        assert.ok(!chain.includes(node),'los diálogos no contienen bucles');
+        const turn=v.turns[node]; assert.ok(turn?.choices.length>=2);
+        assert.ok(turn.choices.some(c=>c.useful));
+        for(const c of turn.choices){ assert.ok(c.reaction); paths(c.next,[...chain,node]); }
+      };
+      paths('start');
+      const state=lab.fresh(),active=lab.begin(state,m.id,10);
+      active.variant=variantIndex;active.step='start';
+      assert.ok(lab.choose(state,m.id,0,11));
+      assert.notEqual(active.step,'start');
+      const restored=lab.normalize(JSON.parse(JSON.stringify(state)));
+      assert.equal(restored.sessions[m.id].step,active.step);
+      while(restored.sessions[m.id].step!=='speak-back')assert.ok(lab.choose(restored,m.id,0,12));
+      restored.sessions[m.id].draft='No registrar esta frase';
+      assert.ok(lab.complete(restored,m.id,'2026-12-10'));
+      assert.ok(!JSON.stringify(restored).includes('No registrar'));
+      assert.equal(lab.begin(restored,m.id,13).variant,1-variantIndex);
+    }
+  }
+});
+
+test('repaso espaciado en otro contexto y reporte mínimo sin datos del estudiante', () => {
+  const {XannyDialogs:lab,StudyProfile}=createTest(files);
+  const state=lab.fresh(),s=lab.begin(state,'delivery',10);
+  s.step='start';s.draft='Una frase que no debe salir';
+  assert.ok(lab.choose(state,'delivery',0,11)); assert.ok(lab.choose(state,'delivery',0,12));
+  assert.ok(lab.complete(state,'delivery','2026-12-10'));
+  assert.equal(lab.nextReview(state,'2026-12-09'),null);
+  assert.equal(lab.nextReview(state,'2026-12-10').id,'delivery');
+  assert.match(lab.get('delivery').review.context,/hotel/);
+  let interval;
+  assert.equal(lab.review(state,'delivery',true,'2026-12-10',n=>{interval=n;return '2026-12-13';}),true);
+  assert.equal(interval,3);
+  assert.equal(lab.nextReview(state,'2026-12-10'),null);
+  assert.equal(lab.review(state,'delivery',false,'2026-12-13',n=>{interval=n;return '2026-12-14';}),true);
+  assert.equal(interval,1);
+  const report=lab.report('delivery',0,'start','valid');
+  assert.match(report,/Mi respuesta también sirve/);
+  assert.match(report,/Paso: start/);
+  assert.doesNotMatch(report,/Una frase|grabación|@/);
+  assert.equal(lab.report('delivery',0,'start','other'),'');
+  const sync=Object.keys(StudyProfile.snapshot({dialogLab:state}));
+  assert.ok(!sync.includes('dialogLab'));
 });

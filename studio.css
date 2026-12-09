@@ -132,3 +132,23 @@ body.light {
  .challenge-panel,.dialogue-panel {min-width:0}
  .mission-option {min-height:48px;overflow-wrap:anywhere}
 }
+
+/* Conversaciones: acciones grandes y lectura que no depende del sonido. */
+.dialog-feature {display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between}
+.dialog-feature>div:first-child {flex:1 1 18rem}
+.dialog-feature h2,.dialog-card h2 {margin:.35rem 0}
+.dialog-grid {margin-block:1rem}
+.dialog-card .button {width:100%;min-height:46px;margin-top:auto}
+.dialog-sheet {max-width:49rem}
+.dialog-sheet .button,.dialog-report .button {min-height:44px}
+.dialog-sheet .mission-option {min-height:48px}
+.dialog-bubble,.dialog-chat-history {padding:.85rem 1rem;margin-block:.8rem;border:1px solid #9275bd;border-radius:13px;overflow-wrap:anywhere}
+.dialog-chat-history p {margin:.3rem 0}
+.dialog-transcript,.dialog-report {max-width:49rem;margin:.8rem 0}
+.dialog-transcript summary,.dialog-report summary {cursor:pointer;min-height:44px;display:list-item;padding:.6rem .25rem}
+.dialog-report textarea[hidden] {display:none}
+.dialog-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){
+ .dialog-feature .button-group,.dialog-feature .button-group .button {width:100%}
+ .dialog-grid {grid-template-columns:minmax(0,1fr)}
+}

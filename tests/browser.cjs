@@ -6,8 +6,8 @@ const {chromium, devices} = require('playwright');
 
 const root = join(__dirname, '..');
 const mime = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png'};
-const sections = ['home','missions','path','listen','speak','cards','errors','progress','account','grammar','write','resources','settings','diagnostic'];
+  '.mp3':'audio/mpeg', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png'};
+const sections = ['home','missions','conversations','path','listen','speak','cards','errors','progress','account','grammar','write','resources','settings','diagnostic'];
 
 function serve() {
   return createServer(async (request, response) => {
@@ -158,7 +158,7 @@ async function run() {
 
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-    assert.ok(await page.evaluate(async () => (await caches.keys()).includes('xanny-english-static-3.2.1')));
+    assert.ok(await page.evaluate(async () => (await caches.keys()).includes('xanny-english-static-3.2.2')));
     await desktop.setOffline(true);
     await page.reload();
     await page.locator('.page h1').waitFor();
@@ -219,6 +219,37 @@ async function run() {
     assert.equal(resumedProgress.missionResults['a2-delivery'].free.assisted,1);
     await reopened.reload();
     assert.equal((await progress(reopened)).xp,24);
+    await reopened.locator('.mobile-nav > [data-id=home]').click();
+    await reopened.getByRole('button',{name:'Explorar conversaciones'}).click();
+    await reopened.getByRole('button',{name:/Empezar: Mi pedido no llegó/}).click();
+    await reopened.getByRole('button',{name:'Escuchar',exact:true}).click();
+    await hasContent(reopened.locator('.dialog-sheet'),'Reproduciendo el audio sintético incluido.');
+    await reopened.getByText('Mostrar transcripción').click();
+    await hasContent(reopened.locator('.dialog-sheet'),'Thanks for calling customer support');
+    await reopened.getByRole('button',{name:'Empezar diálogo'}).click();
+    await reopened.getByRole('button',{name:/It says delivered, but I still don/}).click();
+    await hasContent(reopened.locator('.dialog-chat-history'),'Would you like me to check with the driver?');
+    await reopened.locator('.mobile-nav > [data-id=home]').click();
+    await reopened.reload();
+    await reopened.getByRole('button',{name:'Continuar conversación',exact:true}).click();
+    await hasContent(reopened.locator('.dialog-chat-history'),'Would you like me to check with the driver?');
+    await reopened.getByRole('button',{name:/Yes, please. My order number/}).click();
+    await reopened.locator('#dialogDraft').fill('Can you check my parcel, please?');
+    await reopened.getByText('Comparar con dos respuestas posibles').click();
+    await hasContent(reopened.locator('.dialog-sheet'),'Can you check my order, please?');
+    await reopened.getByRole('button',{name:'Terminar conversación'}).click();
+    await hasContent(reopened.locator('.dialog-sheet'),'Una frase que ya puedes usar');
+    const withDialogue=await progress(reopened);
+    assert.equal(withDialogue.xp,36);
+    assert.equal(withDialogue.dialogLab.records.delivery.plays,1);
+    assert.equal(withDialogue.dialogLab.sessions.delivery,undefined);
+    await reopened.getByRole('button',{name:'Ver todas las conversaciones'}).click();
+    await reopened.getByRole('button',{name:'Repasar en 3 minutos'}).click();
+    await reopened.getByRole('button',{name:'Probar un repaso ahora'}).click();
+    await reopened.getByRole('button',{name:'Ver dos ejemplos'}).click();
+    await hasContent(reopened.locator('.dialog-sheet'),'No cambia tu calendario.');
+    const w=await reopened.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);
+    assert.ok(w[0]<=w[1],'Repaso desborda en móvil: '+w);
     assert.deepEqual(mobileErrors, []);
     console.log('Móvil de 360 px: guardado de pistas, selección y borrador; volver tras cerrar; recompensa sin duplicar.');
     console.log('Móvil de 360 px: 14 rutas, menú completo, cierre con Escape y sin desbordamiento horizontal.');
